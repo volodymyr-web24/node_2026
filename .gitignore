@@ -11,3 +11,5 @@
 
 .idea/
 package-lock.json
+
+.dist/
