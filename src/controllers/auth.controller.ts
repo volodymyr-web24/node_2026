@@ -3,6 +3,9 @@ import { NextFunction, Request, Response } from "express";
 import { ITokenPayload } from "../interfaces/token.interface.js";
 import { ISignIn, IUser } from "../interfaces/user.interface.js";
 import { authService } from "../services/auth.service.js";
+import { emailService } from "../services/email.service.js";
+import { EmailTypeEnum } from "../enums/email-type.enum.js";
+import { configs } from "../configs/config.js";
 
 class AuthController {
     public async signUp(req: Request, res: Response, next: NextFunction) {
@@ -32,6 +35,42 @@ class AuthController {
 
             const result = await authService.refresh(token, jwtPayload);
             res.status(201).json(result);
+        } catch (e) {
+            next(e);
+        }
+    }
+    public async logout(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { refreshToken } = req.body;
+            await authService.logout(refreshToken);
+
+            res.sendStatus(204);
+        } catch (e) {
+            next(e);
+        }
+    }
+
+    public async logoutAll(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { userId } = req.body;
+            await authService.logoutAll(userId);
+
+            res.sendStatus(204);
+        } catch (e) {
+            next(e);
+        }
+    }
+    public async sendTestEmail(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const { email } = req.body;
+            await emailService.sendMail(EmailTypeEnum.WELCOME, email, {
+                name: "Volodymyr",
+            });
+            res.status(200).json({ message: "Лист успішно відправлено!" });
         } catch (e) {
             next(e);
         }

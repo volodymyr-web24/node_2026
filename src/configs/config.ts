@@ -12,6 +12,9 @@ const configs = {
 
     JWT_ACCESS_EXPIRATION: process.env.JWT_ACCESS_EXPIRATION || "30min",
     JWT_REFRESH_EXPIRATION: process.env.JWT_REFRESH_EXPIRATION || "30min",
+
+    SMTP_EMAIL: process.env.SMTP_EMAIL,
+    SMTP_PASSWORD: process.env.SMTP_PASSWORD,
 };
 
 export { configs };

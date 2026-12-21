@@ -16,6 +16,8 @@ router.post(
     authController.signUp,
 );
 
+router.post("/send-email", authController.sendTestEmail);
+
 router.post(
     "/sign-in",
     commonMiddleware.isBodyValid(signInValidator),
@@ -26,6 +28,12 @@ router.post(
     "/refresh",
     authMiddleware.checkRefreshToken,
     authController.refresh,
+);
+router.post("/logout", authMiddleware.checkAccessToken, authController.logout);
+router.post(
+    "/logout-all",
+    authMiddleware.checkAccessToken,
+    authController.logoutAll,
 );
 
 export const authRouter = router;

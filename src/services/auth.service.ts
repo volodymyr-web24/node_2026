@@ -5,6 +5,8 @@ import { userRepository } from "../repositories/user.repositories.js";
 import { tokenService } from "./token.service.js";
 import { ApiError } from "../errors/api.errors.js";
 import { tokenRepository } from "../repositories/token.repository.js";
+import { emailService } from "./email.service.js";
+import { EmailTypeEnum } from "../enums/email-type.enum.js";
 
 class AuthService {
     public async signUp(
@@ -19,6 +21,10 @@ class AuthService {
             role: user.role,
         });
         await tokenRepository.create({ ...tokens, _userId: user._id });
+        await emailService.sendMail(EmailTypeEnum.WELCOME, user.email, {
+            name: user.name,
+        });
+
         return { user, tokens };
     }
 
@@ -71,6 +77,22 @@ class AuthService {
             throw new ApiError("Email already exists", 409);
         }
     }
-}
 
+    public async logout(refreshToken: string): Promise<void> {
+        await tokenRepository.deleteByRefreshToken(refreshToken);
+    }
+
+    public async logoutAll(userId: string): Promise<void> {
+        const user = await userRepository.getById(userId);
+        if (!user) {
+            throw new ApiError("User not found", 404);
+        }
+
+        await tokenRepository.deleteAllByUserId(userId);
+
+        await emailService.sendMail(EmailTypeEnum.WELCOME, user.email, {
+            name: user.email,
+        });
+    }
+}
 export const authService = new AuthService();

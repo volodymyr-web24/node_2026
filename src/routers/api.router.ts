@@ -8,12 +8,13 @@ import {
     createUserValidator,
     updateUserValidator,
 } from "../validations/user.validate.js";
+import { authRouter } from "./auth.router.js";
 
 const router = Router();
 
 router.get("/users", userController.getAll);
 
-router.get("users/me", authMiddleware.checkAccessToken, userController.getMe);
+router.get("/users/me", authMiddleware.checkAccessToken, userController.getMe);
 
 router.get(
     "/users/:userId",
@@ -28,6 +29,8 @@ router.post(
     commonMiddleware.isBodyValid(createUserValidator),
     userController.create,
 );
+
+router.use("/auth", authRouter);
 
 router.patch(
     "/users/:userId",
