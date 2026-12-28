@@ -41,7 +41,8 @@ class AuthController {
     }
     public async logout(req: Request, res: Response, next: NextFunction) {
         try {
-            const { refreshToken } = req.body;
+            const refreshToken = res.locals.refreshToken as string;
+
             await authService.logout(refreshToken);
 
             res.sendStatus(204);
@@ -49,11 +50,11 @@ class AuthController {
             next(e);
         }
     }
-
     public async logoutAll(req: Request, res: Response, next: NextFunction) {
         try {
-            const { userId } = req.body;
-            await authService.logoutAll(userId);
+            const jwtPayload = res.locals.jwtPayload as ITokenPayload;
+
+            await authService.logoutAll(jwtPayload.userId);
 
             res.sendStatus(204);
         } catch (e) {

@@ -12,6 +12,6 @@
 .idea/
 package-lock.json
 
-.dist/
-.env/
 node_modules/
+dist/
+.env

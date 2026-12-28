@@ -5,6 +5,7 @@ type EmailTypeToPayload = {
     welcome: PickRequired<EmailPayloadCombined, "name">;
     "forgot-password": PickRequired<EmailPayloadCombined, "name" | "email">;
     "old-visit": PickRequired<EmailPayloadCombined, "email">;
-    logout: PickRequired<EmailPayloadCombined, "email">;
+    logout: PickRequired<EmailPayloadCombined, "name">;
 };
+
 export default EmailTypeToPayload;

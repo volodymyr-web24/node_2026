@@ -81,18 +81,22 @@ class AuthService {
     public async logout(refreshToken: string): Promise<void> {
         await tokenRepository.deleteByRefreshToken(refreshToken);
     }
-
     public async logoutAll(userId: string): Promise<void> {
         const user = await userRepository.getById(userId);
+
         if (!user) {
             throw new ApiError("User not found", 404);
         }
 
         await tokenRepository.deleteAllByUserId(userId);
 
-        await emailService.sendMail(EmailTypeEnum.WELCOME, user.email, {
-            name: user.email,
-        });
+        try {
+            await emailService.sendMail(EmailTypeEnum.LOGOUT, user.email, {
+                name: user.name,
+            });
+        } catch (error) {
+            console.error("Failed to send logout email:", error);
+        }
     }
 }
 export const authService = new AuthService();
